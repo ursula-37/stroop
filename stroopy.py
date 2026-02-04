@@ -19,7 +19,7 @@ class Experiment:
     def settings(self):
         experiment_info = {'Subid': '', 'Age': '', 'Experiment Version': 0.1,
                            'Sex': ['Male', 'Female', 'Other'],
-                           'Language': ['English', 'Swedish'], u'date':
+                           'Language': ['English', 'Swedish','Chinese'], 'NativeLanguage':['Yes','No'],u'date':
                                data.getDateStr(format="%Y-%m-%d_%H:%M")}
 
         info_dialog = gui.DlgFromDict(title='Stroop task', dictionary=experiment_info,
@@ -45,7 +45,7 @@ class Experiment:
 
     def create_trials(self, trial_file, randomization='random'):
         '''Doc string'''
-        data_types = ['Response', 'Accuracy', 'RT', 'Sub_id', 'Sex']
+        data_types = ['Response', 'Accuracy', 'RT', 'Sub_id', 'Sex','NativeLanguage','Language']
         with open(trial_file, 'r') as stimfile:
             _stims = csv.DictReader(stimfile)
             trials = data.TrialHandler(list(_stims), 1,
@@ -60,6 +60,8 @@ class Experiment:
         position = position
         if settings['Language'] == "Swedish":
             text = swedish_task(text)
+        elif settings['Language'] == "Chinese":
+            text = chinese_task(text)
         else:
             text = text
         _stimulus.pos = position
@@ -118,6 +120,8 @@ class Experiment:
                 trial['Response'] = keys[0]
                 trial['Sub_id'] = settings['Subid']
                 trial['Sex'] = settings['Sex']
+                trial['Language'] = settings['Language']
+                trial['NativeLanguage'] = settings['NativeLanguage']
                 write_csv(settings[u'DataFile'], trial)
 
             event.clearEvents()
@@ -164,6 +168,8 @@ def display_instructions(start_instruction=''):
         example_words = ['green', 'blue', 'green']
         if settings['Language'] == 'Swedish':
             example_words = [swedish_task(word) for word in example_words]
+        elif settings['Language'] == 'Chinese':
+            example_words = [chinese_task(word) for word in example_words]
 
         for i, pos in enumerate(positions):
             examples[i].pos = pos
@@ -202,6 +208,18 @@ def swedish_task(word):
     elif word == "yellow":
         swedish = "gul"
     return swedish
+
+def chinese_task(word):
+    chinese = '+'
+    if word == "blue":
+        chinese = u"蓝色"
+    elif word == "red":
+        chinese = u"红色"
+    elif word == "green":
+        chinese = u"绿色"
+    elif word == "yellow":
+        chinese = "黄色"
+    return chinese
 
 
 if __name__ == "__main__":
